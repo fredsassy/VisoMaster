@@ -83,6 +83,19 @@ class FaceLandmarkDetectors:
 
             return kpss_5, kpss, scores
 
+        elif detect_mode=='203_no_eyes':
+            if not self.models_processor.models['FaceLandmark203']:
+                self.models_processor.models['FaceLandmark203'] = self.models_processor.load_model('FaceLandmark203')
+
+            kpss_5, kpss, scores = self.detect_face_landmark_203(img, bbox=bbox, det_kpss=det_kpss, from_points=from_points)
+
+            # 203-point model
+            # left eye: 1-20 right eye: 21-40
+            if len(kpss) > 0:
+                kpss = np.delete(kpss, slice(1, 41), axis=0)
+
+            return kpss_5, kpss, scores
+
         elif detect_mode=='478':
             if not self.models_processor.models['FaceLandmark478']:
                 self.models_processor.models['FaceLandmark478'] = self.models_processor.load_model('FaceLandmark478')
@@ -256,7 +269,7 @@ class FaceLandmarkDetectors:
         pred = faceutil.trans_points3d(pred, IM)
 
         # at moment we don't use 3d points
-        
+
         #'''
         #P = faceutil.estimate_affine_matrix_3d23d(self.models_processor.mean_lmk, pred)
         #s, R, t = faceutil.P2sRt(P)
